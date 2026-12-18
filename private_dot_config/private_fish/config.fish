@@ -33,7 +33,6 @@ switch (uname)
     case '*'
 end
 
-set -gxp PATH ~/.local/bin
 set -gxp PATH ~/.ghcup/bin
 set -gxp PATH ~/.cargo/bin
 set -gxp PATH ~/.moon/bin
@@ -44,23 +43,30 @@ set -gx ZVM_INSTALL ~/.zvm/self
 # Added by LM Studio CLI (lms)
 set -gxp PATH ~/.lmstudio/bin
 # End of LM Studio CLI section
+test -d ~/.yarn/bin; and set -gxp PATH ~/.yarn/bin
+test -d ~/.nodenv/bin; and set -gxp PATH ~/.nodenv/bin
+# Use nodenv in non-interactive SSH sessions as well.
+test -d ~/.nodenv/shims; and set -gxp PATH ~/.nodenv/shims
+test -d ~/.elan/bin; and set -gxp PATH ~/.elan/bin
+test -d ~/.local/opt/agy; and set -gxp PATH ~/.local/opt/agy
 
 if type -q moon
     moon shell-completion --shell fish >~/.config/fish/completions/moon.fish
 end
 if type -q nodenv
-    source (nodenv init -|psub)
-    set -gxp PATH ~/.nodenv/bin
+    status --is-interactive; and nodenv init - | source
 end
 if type -q opam
     eval (opam env)
 end
 if type -q rbenv
-    source (rbenv init -|psub)
+    status --is-interactive; and rbenv init - | source
 end
 if type -q xmake
     source ~/.xmake/profile
 end
+set -gxp PATH ~/.local/bin
+type -q px; and px init fish 2>/dev/null | source
 
 ### Add abbreviations and aliases
 
@@ -88,9 +94,6 @@ end
 if type -q zellij
     abbr -a zj -- zellij
 end
-abbr -a codex -- proxy.fish codex
-abbr -a claude -- proxy.fish claude
-abbr -a gemini -- proxy.fish gemini
 
 function __last_history_item
     echo $history[1]
@@ -165,3 +168,5 @@ end
 ### Misc
 
 ulimit -n 10240
+
+test -f "$HOME/.config/gpx/hooks/shell/gpx-fish.hook.fish"; and source "$HOME/.config/gpx/hooks/shell/gpx-fish.hook.fish"
