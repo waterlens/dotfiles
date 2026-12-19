@@ -54,13 +54,13 @@ if type -q moon
     moon shell-completion --shell fish >~/.config/fish/completions/moon.fish
 end
 if type -q nodenv
-    status --is-interactive; and nodenv init - | source
+    status --is-interactive; and nodenv init - fish | source
 end
 if type -q opam
     eval (opam env)
 end
 if type -q rbenv
-    status --is-interactive; and rbenv init - | source
+    status --is-interactive; and rbenv init - fish | source
 end
 if type -q xmake
     source ~/.xmake/profile
@@ -152,21 +152,37 @@ end
 ### Set up proxy
 
 function setup_proxy --description "Sets up proxy environment variables based on the OS"
-    set -l proxy_port 7897 # Use a local variable for the port
-    set -g proxy_host localhost
+    switch (uname)
+        case Darwin
+            set -l proxy_port 7897 # Use a local variable for the port
+            set -g proxy_host localhost
 
-    if set -q proxy_host[1]
-        set -gx http_proxy "http://$proxy_host:$proxy_port"
-        set -gx https_proxy "http://$proxy_host:$proxy_port"
-        set -gx all_proxy "http://$proxy_host:$proxy_port"
-        set -gx no_proxy "127.0.0.1,192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,172.29.0.0/16,localhost,*.local,*.crashlytics.com,<local>"
+            if set -q proxy_host[1]
+                set -gx http_proxy "http://$proxy_host:$proxy_port"
+                set -gx https_proxy "http://$proxy_host:$proxy_port"
+                set -gx all_proxy "http://$proxy_host:$proxy_port"
+                set -gx no_proxy "127.0.0.1,192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,172.29.0.0/16,localhost,*.local,*.crashlytics.com,<local>"
+            end
+        case '*'
+            set -gx http_proxy 'http://127.0.0.1:7890'
+            set -gx https_proxy 'http://127.0.0.1:7890'
+            set -gx HTTP_PROXY 'http://127.0.0.1:7890'
+            set -gx HTTPS_PROXY 'http://127.0.0.1:7890'
+            set -gx all_proxy 'socks5://127.0.0.1:7890'
+            set -gx ALL_PROXY 'socks5://127.0.0.1:7890'
+            set -gx no_proxy "127.0.0.1,192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,172.29.0.0/16,localhost,*.local,*.crashlytics.com,tailscale.com,.tailscale.com,ts.net,.ts.net,<local>"
+            set -gx NO_PROXY "127.0.0.1,192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,172.29.0.0/16,localhost,*.local,*.crashlytics.com,tailscale.com,.tailscale.com,ts.net,.ts.net,<local>"
     end
 end
 
-# setup_proxy
+if not set -q http_proxy
+    setup_proxy
+end
 
 ### Misc
 
 ulimit -n 10240
 
+# >>> gpx managed shell hook >>>
 test -f "$HOME/.config/gpx/hooks/shell/gpx-fish.hook.fish"; and source "$HOME/.config/gpx/hooks/shell/gpx-fish.hook.fish"
+# <<< gpx managed shell hook <<<
